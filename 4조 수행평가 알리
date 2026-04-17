@@ -1,0 +1,68 @@
+import streamlit as st
+import pandas as pd
+
+# 1. 디자인 설정 (흰색 배경 및 레이아웃)
+st.set_page_config(page_title="수행평가 알리미", page_icon="📅", layout="centered")
+
+# CSS를 활용한 알록달록 디자인 및 두꺼운 글씨 적용
+st.markdown("""
+    <style>
+    .main { background-color: #ffffff; }
+    .stMarkdown h1 { color: #222222; font-weight: 900 !important; text-align: center; }
+    
+    /* 카드 디자인 */
+    .announcement-card {
+        padding: 20px;
+        border-radius: 15px;
+        margin-bottom: 15px;
+        color: white;
+        font-weight: 700;
+        box-shadow: 2px 4px 10px rgba(0,0,0,0.1);
+    }
+    
+    /* 알록달록한 배경색들 */
+    .color-1 { background-color: #FF6B6B; }
+    .color-2 { background-color: #4ECDC4; }
+    .color-3 { background-color: #FFD93D; color: #333333; }
+    .color-4 { background-color: #6C5CE7; }
+    
+    .date-text { font-size: 0.9rem; opacity: 0.9; font-weight: 800; }
+    .subject-text { font-size: 1.5rem; margin: 5px 0; font-weight: 900; }
+    .content-text { font-size: 1.1rem; font-weight: 700; }
+    </style>
+    """, unsafe_allow_html=True)
+
+# 2. 구글 시트 데이터 불러오기
+# 주의: 아래 'YOUR_SHEET_ID' 부분에 아까 복사한 시트 아이디를 넣어주세요.
+SHEET_ID = 'YOUR_SHEET_ID'
+SHEET_NAME = 'Sheet1'
+url = f'https://docs.google.com/spreadsheets/d/{SHEET_ID}/gviz/tq?tqx=out:csv&sheet={SHEET_NAME}'
+
+def load_data():
+    return pd.read_csv(url)
+
+st.title("📅 수행평가 알리미")
+st.write("우리 반의 실시간 수행평가 일정입니다!")
+st.divider()
+
+try:
+    df = load_data()
+    
+    # 3. 데이터를 알록달록한 카드로 표시
+    for i, row in df.iterrows():
+        color_class = f"color-{(i % 4) + 1}" # 4가지 색상이 번갈아 나옴
+        
+        st.markdown(f"""
+            <div class="announcement-card {color_class}">
+                <div class="date-text">📅 {row['날짜']}</div>
+                <div class="subject-text">📘 {row['과목']}</div>
+                <div class="content-text">✅ {row['내용']}</div>
+            </div>
+            """, unsafe_allow_html=True)
+
+except Exception as e:
+    st.error("데이터를 불러오는 데 실패했습니다. 시트 공유 설정을 확인해 주세요!")
+
+# 하단 업데이트 버튼 (팀원들이 시트 수정 후 누르면 반영됨)
+if st.button("🔄 일정 새로고침"):
+    st.rerun()
